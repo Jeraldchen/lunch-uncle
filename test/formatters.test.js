@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  CT_HUB_2,
   formatForecast,
+  formatPlaces,
   formatBusArrivals,
   haversineMetres,
 } from "../src/tools.js";
@@ -54,4 +56,25 @@ test("haversineMetres measures CT Hub 2 to Lavender MRT at under 600 m", () => {
   const lavenderMrt = { latitude: 1.3073, longitude: 103.8631 };
   const distance = haversineMetres(ctHub2, lavenderMrt);
   assert.ok(distance > 400 && distance < 550, `got ${distance}`);
+});
+
+test("formatPlaces measures distance from CT Hub 2, so Bedok is far away", () => {
+  const places = [
+    {
+      displayName: { text: "Lavender Food Square" },
+      rating: 4.1,
+      location: { latitude: 1.3073, longitude: 103.8631 },
+    },
+    {
+      displayName: { text: "Bedok 85" },
+      location: { latitude: 1.3326, longitude: 103.9386 },
+    },
+  ];
+
+  const [near, far] = formatPlaces(places, CT_HUB_2);
+  assert.equal(near.name, "Lavender Food Square");
+  assert.equal(near.rating, 4.1);
+  assert.ok(near.distance_m < 600, `got ${near.distance_m}`);
+  assert.equal(far.rating, null);
+  assert.ok(far.distance_m > 8000, `got ${far.distance_m}`);
 });
